@@ -282,7 +282,7 @@ def main():
         rolling_vol=ff_df["realized_vol"].values,
         factor_betas=sample_betas,
         output_png_path=dashboard_path,
-        title="Ramdeobaba Univ. B.Tech AI&ML - Multi-Currency Portfolio Attribution & VaR Dashboard",
+        title="Multi-Currency Portfolio Attribution & VaR Dashboard",
     )
     print(f"    [VISUALIZATION] Dashboard successfully saved to: {dashboard_path}")
 
