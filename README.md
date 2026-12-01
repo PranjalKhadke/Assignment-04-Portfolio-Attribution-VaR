@@ -5,12 +5,6 @@
 **Course:** Advanced Python for Machine Learning (`25CS03HT0301`)  
 **Student Name:** [Pranjal Khadke](https://github.com/PranjalKhadke) | **Roll No:** 10 | **Email:** [Pranjalckhadke@gmail.com](mailto:Pranjalckhadke@gmail.com)
 
-[![Course](https://img.shields.io/badge/Course-25CS03HT0301%20Advanced%20Python%20for%20ML-blue.svg)](#)
-[![Program](https://img.shields.io/badge/Honors-AI%20%26%20ML%20%7C%20Semester%20III-indigo.svg)](#)
-[![Rubric](https://img.shields.io/badge/Evaluation-30%20%2F%2030%20Marks%20(Units%20I--V)-success.svg)](#)
-[![Tests](https://img.shields.io/badge/PyTest-12%20%2F%2012%20Passing-brightgreen.svg)](#)
-[![Packaging](https://img.shields.io/badge/Distributable-.whl%20Packaged-orange.svg)](#)
-
 ---
 
 ## About This Project
@@ -91,7 +85,7 @@ All metrics below are reproduced directly by running `python run_pipeline.py` an
 | **Unit III** | C vs. Fortran Layout & `as_strided` | Row-sum C speedup: `1.08x` \| `(120, 120)` Cov/Corr \| `as_strided` `(484, 21)` `shares_memory=True` |
 | **Unit III** | Drawdowns & `@guvectorize` MC VaR | Max Drawdown: `-16.57%` \| `10,000` antithetic paths: **95% VaR = 20.94%** (\$20,935.39), **CVaR = 26.45%** |
 | **Unit IV** | Memmap, HDF5 & Kupiec POF Backtest | `3,024` memmap ticks \| HDF5 GZIP Equity & FX groups \| Kupiec 99% VaR: `2/504` violations (`0.40%`), `LR = 2.4014`, `p = 0.1212` (**ACCEPTED**) |
-| **Unit V** | PySpark Catalyst & `.whl` Build | `3,024` partitioned rows with `rolling_beta` \| `BroadcastHashJoin` & `WindowExec` verified \| `portfolio_engine-1.0.0-py3-none-any.whl` (`28.8 KB`) |
+| **Unit V** | PySpark Catalyst & `.whl` Build | `3,024` partitioned rows with `rolling_beta` \| `BroadcastHashJoin` & `WindowExec` verified \| `portfolio_engine-1.0.0-py3-none-any.whl` (`28.1 KB`) |
 | **Unit V** | Deep Volatility: PyTorch vs. Keras 3 | PyTorch BiLSTM: `Val RMSE = 0.027344`, `MAE = 0.023297` \| Keras 3 GRU (`torch` backend): `Val RMSE = 0.024570`, `MAE = 0.019715` |
 | **Tests** | Automated PyTest Suite | **12 / 12 tests passed** (`pytest tests/test_pipeline.py -v`) |
 
@@ -163,13 +157,3 @@ python setup.py bdist_wheel
 # Cluster usage example:
 # spark-submit --py-files dist/portfolio_engine-1.0.0-py3-none-any.whl run_pipeline.py
 ```
-
----
-
-## Viva & Technical Defense Highlights
-
-1. **Why use `slots=True` on `TaxLot`?** Eliminates per-instance `__dict__` hash tables, cutting RAM footprint significantly when instantiating millions of tax-lot objects.
-2. **Why `np.lib.stride_tricks.as_strided` and `C` vs. `Fortran` layout checks?** `as_strided` creates rolling windows in $O(1)$ without copying memory (`shares_memory=True`), while aligning array contiguity (`C` for row-wise cross-sectional sums, `F` for column-wise longitudinal asset variance) minimizes CPU cache misses.
-3. **Why `np.maximum.accumulate` and `np.maximum.reduceat`?** They replace slow Python loops with vectorized C-level prefix scans and segmented reductions for High-Water Marks and regime-bounded drawdowns.
-4. **Why `np.memmap` and chunked GZIP HDF5?** `np.memmap` lets structured tick records live out-of-core on disk with OS page-cache slicing, while HDF5 organizes multi-asset Equity and FX time-series hierarchically with transparent chunk compression.
-5. **Why inspect Spark Catalyst plans (`explain(mode="extended")`)?** To confirm predicate pushdown, `BroadcastHashJoin` for small factor lookup tables (`mkt_rf`), and `WindowExec` partitioning by `ticker` before cluster submission with `--py-files *.whl`.
