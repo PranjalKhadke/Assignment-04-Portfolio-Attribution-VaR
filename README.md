@@ -1,20 +1,29 @@
 # Assignment 04: Multi-Currency Portfolio Attribution, VaR & Deep Volatility Forecaster
 
+**Ramdeobaba University, Nagpur**  
+**Artificial Intelligence & Machine Learning Honors • Semester III • Department of Computer Science & Engineering**  
+**Course:** Advanced Python for Machine Learning (`25CS03HT0301`)  
+**Student Name:** [Pranjal Khadke](https://github.com/PranjalKhadke) | **Roll No:** 10 | **Email:** [Pranjalckhadke@gmail.com](mailto:Pranjalckhadke@gmail.com)
+
 [![Course](https://img.shields.io/badge/Course-25CS03HT0301%20Advanced%20Python%20for%20ML-blue.svg)](#)
-[![Program](https://img.shields.io/badge/Ramdeobaba%20University-B.Tech.%20CSE%20(Honors%20AI%20%26%20ML)-indigo.svg)](#)
+[![Program](https://img.shields.io/badge/Honors-AI%20%26%20ML%20%7C%20Semester%20III-indigo.svg)](#)
 [![Rubric](https://img.shields.io/badge/Evaluation-30%20%2F%2030%20Marks%20(Units%20I--V)-success.svg)](#)
 [![Tests](https://img.shields.io/badge/PyTest-12%20%2F%2012%20Passing-brightgreen.svg)](#)
 [![Packaging](https://img.shields.io/badge/Distributable-.whl%20Packaged-orange.svg)](#)
 
-> **Domain Track:** Asset Management & Quantitative Finance  
-> **Syllabus Integration:** Units I, II, III, IV, and V (Course Outcomes CO1–CO4)  
-> **Repository Author:** Pranjal Khadke • Ramdeobaba University, Nagpur
-
 ---
 
-## Executive Overview
+## About This Project
 
-This repository implements an end-to-end **Multi-Currency Portfolio Attribution, Value-at-Risk (VaR) Backtesting, and Deep Volatility Forecasting Engine**. Built strictly around the **Standardized 30-Mark Evaluation Rubric**, every component connects organically across all five syllabus units—from memory-optimized OOP tax-lot accounting and Fama-French econometric diagnostics to C/Fortran NumPy stride optimization, Numba parallel Monte Carlo & Kupiec kernels, HDF5/Memmap out-of-core persistence, PySpark Catalyst rolling-beta ETL packaged as a `.whl`, and Keras 3 vs. PyTorch deep sequence modeling.
+Global investment portfolios hold assets across multiple countries and currencies (such as `USD`, `EUR`, `GBP`, and `JPY`). Evaluating how well such a portfolio performs—and how much money it could lose on a bad market day—requires solving five connected engineering challenges:
+
+1. **Tracking Trades & Currencies Cleanly:** Every buy and sell must follow tax-lot rules (FIFO or LIFO) and match asynchronous foreign exchange (FX) rates at exact trade timestamps.
+2. **Explaining Where Returns Come From:** Rather than guessing, asset returns are attributed to well-known market risk factors (Fama-French 5-Factor model) and checked with rigorous statistical tests.
+3. **Simulating Market Risk at High Speed:** Computing risk across thousands of simulated future market paths and large asset covariance matrices requires low-level vectorized NumPy and compiled Numba kernels instead of slow Python loops.
+4. **Storing Large Tick Histories & Verifying Risk Models:** Market ticks are persisted efficiently on disk (`np.memmap` and compressed HDF5), and Value-at-Risk (VaR) limits are formally backtested using the regulatory Kupiec test.
+5. **Scaling to Distributed Data & Forecasting Future Volatility:** Rolling asset betas are computed across partitioned datasets using Apache Spark (`PySpark`), packaged as a reusable Python wheel (`.whl`), and paired with deep sequence neural networks (**PyTorch BiLSTM** and **Keras 3 GRU**) to forecast upcoming market volatility.
+
+This project brings all five stages together into a single, self-contained, reproducible pipeline mapped directly to **Units I–V (CO1–CO4)** for the **30-mark evaluation rubric**.
 
 ### 4-Panel Diagnostic Risk & Attribution Dashboard
 
