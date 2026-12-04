@@ -1,4 +1,4 @@
-# Assignment 04: Multi-Currency Portfolio Attribution, VaR & Deep Volatility Forecaster
+# Multi-Currency Portfolio Attribution, VaR & Deep Volatility Forecaster
 
 **Ramdeobaba University, Nagpur**  
 **Artificial Intelligence & Machine Learning Honors • Semester III • Department of Computer Science & Engineering**  
@@ -9,15 +9,13 @@
 
 ## About This Project
 
-Global investment portfolios hold assets across multiple countries and currencies (such as `USD`, `EUR`, `GBP`, and `JPY`). Evaluating how well such a portfolio performs—and how much money it could lose on a bad market day—requires solving five connected engineering challenges:
+Global investment portfolios hold assets across multiple countries and currencies (`USD`, `EUR`, `GBP`, `JPY`). Evaluating how well such a portfolio performs—and how much capital is at risk on volatile market days—requires solving five connected engineering stages:
 
-1. **Tracking Trades & Currencies Cleanly:** Every buy and sell must follow tax-lot rules (FIFO or LIFO) and match asynchronous foreign exchange (FX) rates at exact trade timestamps.
-2. **Explaining Where Returns Come From:** Rather than guessing, asset returns are attributed to well-known market risk factors (Fama-French 5-Factor model) and checked with rigorous statistical tests.
-3. **Simulating Market Risk at High Speed:** Computing risk across thousands of simulated future market paths and large asset covariance matrices requires low-level vectorized NumPy and compiled Numba kernels instead of slow Python loops.
-4. **Storing Large Tick Histories & Verifying Risk Models:** Market ticks are persisted efficiently on disk (`np.memmap` and compressed HDF5), and Value-at-Risk (VaR) limits are formally backtested using the regulatory Kupiec test.
-5. **Scaling to Distributed Data & Forecasting Future Volatility:** Rolling asset betas are computed across partitioned datasets using Apache Spark (`PySpark`), packaged as a reusable Python wheel (`.whl`), and paired with deep sequence neural networks (**PyTorch BiLSTM** and **Keras 3 GRU**) to forecast upcoming market volatility.
-
-This project brings all five stages together into a single, self-contained, reproducible pipeline aligned with **Units I–V (CO1–CO4)**.
+1. **Tracking Trades & Currencies Cleanly:** Every buy and sell follows tax-lot rules (FIFO or LIFO) and aligns asynchronous foreign exchange (FX) quotes at exact trade timestamps.
+2. **Explaining Where Returns Come From:** Asset returns are attributed to Fama-French 5-Factor exposures and validated with econometric diagnostics and walk-forward cross-validation.
+3. **Simulating Market Risk at High Speed:** Covariance matrices, rolling volatility windows, drawdowns, and 10,000-path Monte Carlo Value-at-Risk (VaR) simulations run through vectorized NumPy and compiled Numba kernels.
+4. **Storing Large Tick Histories & Backtesting Risk:** Market tick records are persisted on disk (`np.memmap` and compressed HDF5), and VaR limits are formally backtested using the regulatory Kupiec POF test.
+5. **Scaling to Distributed Data & Forecasting Volatility:** Rolling 30-day asset betas are computed across partitioned Parquet ledgers in PySpark, packaged as a distributable wheel (`.whl`), and paired with PyTorch BiLSTM and Keras 3 GRU networks to forecast realized volatility.
 
 ### 4-Panel Diagnostic Risk & Attribution Dashboard
 
@@ -25,48 +23,15 @@ This project brings all five stages together into a single, self-contained, repr
 
 ---
 
-## End-to-End Architecture
+## Architecture & Module Breakdown
 
-```text
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                   ASSIGNMENT 04: 5-UNIT INTEGRATED ARCHITECTURE                        │
-└────────────────────────────────────────────────────────────────────────────────────────┘
-  [Unit I: CO1]   OOP & Wrangling      ──► TaxLot (__slots__), FIFO/LIFO Factory & ABCs,
-                                           Custom Exceptions, SafeFXFeedLoader, Pandas
-                                           merge_asof + MultiIndex groupby + unstack()
-          │
-          ▼
-  [Unit II: CO2]  Stats & ML Modeling  ──► Patsy Fama-French 5-Factor Interactions,
-                                           statsmodels OLS (HAC) + AutoReg/ARIMA + ARCH,
-                                           Leak-Free Sklearn Pipeline + TimeSeriesSplit
-          │
-          ▼
-  [Unit III: CO3] NumPy & Numba        ──► C vs. Fortran Stride & Cov/Corr Benchmarks,
-                                           Zero-Copy as_strided Windows, ufunc.accumulate /
-                                           reduceat / outer, @vectorize & @guvectorize MC
-          │
-          ▼
-  [Unit IV: CO3]  Storage & Viz        ──► Structured dtype np.memmap, GZIP HDF5 (/Equity &
-                                           /FX), @njit(parallel=True) Rolling VaR & Kupiec
-                                           POF Backtester, 300-DPI 4-Panel Dashboard
-          │
-          ▼
-  [Unit V: CO4]   PySpark & Deep ML    ──► Partitioned Parquet + BroadcastHashJoin + Window
-                                           Rolling Beta, Catalyst Plan Audit, .whl Build,
-                                           PyTorch BiLSTM vs. Keras 3 GRU Volatility Models
-```
-
----
-
-## Syllabus Unit Mapping & Implementation
-
-| Unit & Outcome | Core Deliverables | Implemented Modules & Key Symbols |
+| Component | Core Deliverables | Implemented Module & Key Symbols |
 | :--- | :--- | :--- |
-| **Part A: Unit I (CO1)** | Custom class hierarchy & factory, ABCs, `__slots__`, custom exceptions, context-manager file I/O, relational `merge_asof`, reshape (`.unstack()`), MultiIndex `groupby` chaining | [`unit1_oop_wrangling.py`](portfolio_engine/unit1_oop_wrangling.py): `TaxLot`, `TaxLotAccountingStrategy` (ABC), `FIFOTaxLotStrategy`, `LIFOTaxLotStrategy`, `TaxLotStrategyFactory`, `TaxLotLedger` (`__getitem__`, `__iter__`, `__len__`), `SafeFXFeedLoader`, `CurrencyMismatchError`, `NegativeTaxLotInventoryError`, `compute_multicurrency_pnl_pipeline()`, `reshape_currency_pnl_matrix()` |
-| **Part B: Unit II (CO2)** | Declarative Patsy design matrices (interactions/contrasts), OLS + AutoReg/ARIMA + ARCH diagnostics, leak-free `sklearn` Pipeline with `TimeSeriesSplit` | [`unit2_stats_ml.py`](portfolio_engine/unit2_stats_ml.py): `build_fama_french_design_matrices()`, `fit_econometric_factor_model()` (Newey-West HAC, `het_arch`, `acorr_ljungbox`, `durbin_watson`, `jarque_bera`), `fit_time_series_autoreg_arima()`, `create_leak_free_pipeline()`, `evaluate_rolling_out_of_sample()` |
-| **Part C: Unit III (CO3)** | C vs. Fortran strides & covariance/correlation matrices, zero-copy `as_strided` views, ufuncs (`accumulate`, `reduceat`, `outer`), Numba `@vectorize` & `@guvectorize` | [`unit3_vectorization.py`](portfolio_engine/unit3_vectorization.py): `benchmark_c_vs_fortran_layout()`, `compute_cov_corr_c_vs_fortran()`, `compute_strided_rolling_volatility()`, `ewma_decay_weight_ufunc` (`@vectorize`), `compute_drawdown_ufunc_pipeline()` (`np.maximum.accumulate`, `np.maximum.reduceat`, `np.minimum.reduceat`), `compute_pairwise_outer_spreads()` (`np.subtract.outer`), `antithetic_monte_carlo_kernel` (`@guvectorize`) |
-| **Part D: Unit IV (CO3)** | Structured dtypes, `np.memmap` out-of-core I/O, hierarchical compressed HDF5, `@njit(parallel=True)` kernels, Kupiec VaR backtester, multi-panel Seaborn/Matplotlib plots | [`unit4_storage_viz.py`](portfolio_engine/unit4_storage_viz.py): `TICK_STRUCTURED_DTYPE`, `write_ticks_to_memmap()`, `read_ticks_from_memmap()`, `persist_portfolio_to_hdf5()` (GZIP `/portfolio/US_Equity` & `/portfolio/FX`), `parallel_rolling_var_kernel()` (`@njit(parallel=True)` + `prange`), `kupiec_pof_test_kernel()`, `plot_portfolio_risk_dashboard()` |
-| **Part E: Unit V (CO4)** | Partitioned Parquet PySpark ETL, Window rolling beta, Catalyst physical plan audit, distributable `.whl` package, Keras vs. PyTorch LSTM/GRU volatility models | [`unit5_spark_dl.py`](portfolio_engine/unit5_spark_dl.py), [`pyproject.toml`](pyproject.toml), [`setup.py`](setup.py): `run_pyspark_rolling_beta_pipeline()` (`partitionBy("asset_class")`, `F.broadcast`, `Window` `covar_samp/var_samp`, `explain(mode="extended")`), `DeepVolatilityForecaster` (PyTorch BiLSTM), `train_keras_volatility_forecaster()` (Keras 3 GRU), [`portfolio_engine-1.0.0-py3-none-any.whl`](dist/portfolio_engine-1.0.0-py3-none-any.whl) |
+| **Tax-Lot Accounting & Wrangling** | Custom class hierarchy & factory, ABCs, `__slots__`, custom exceptions, context-manager JSON/CSV file I/O, relational `merge_asof`, `.unstack()` reshape, MultiIndex `groupby` chaining | [`tax_lot_ledger.py`](portfolio_engine/tax_lot_ledger.py): `TaxLot`, `TaxLotAccountingStrategy` (ABC), `FIFOTaxLotStrategy`, `LIFOTaxLotStrategy`, `TaxLotStrategyFactory`, `TaxLotLedger` (`__getitem__`, `__iter__`, `__len__`), `SafeFXFeedLoader`, `CurrencyMismatchError`, `NegativeTaxLotInventoryError`, `compute_multicurrency_pnl_pipeline()`, `reshape_currency_pnl_matrix()` |
+| **Econometric & ML Modeling** | Declarative Patsy design matrices (interactions/contrasts), OLS (HAC) + AutoReg/ARIMA + ARCH diagnostics, leak-free `sklearn` Pipeline with `TimeSeriesSplit` | [`factor_models.py`](portfolio_engine/factor_models.py): `build_fama_french_design_matrices()`, `fit_econometric_factor_model()`, `fit_time_series_autoreg_arima()`, `create_leak_free_pipeline()`, `evaluate_rolling_out_of_sample()` |
+| **Vectorized NumPy & Numba Kernels** | C vs. Fortran strides & covariance/correlation matrices, zero-copy `as_strided` views, ufuncs (`accumulate`, `reduceat`, `outer`), Numba `@vectorize` & `@guvectorize` | [`risk_kernels.py`](portfolio_engine/risk_kernels.py): `benchmark_c_vs_fortran_layout()`, `compute_cov_corr_c_vs_fortran()`, `compute_strided_rolling_volatility()`, `ewma_decay_weight_ufunc`, `compute_drawdown_ufunc_pipeline()`, `compute_pairwise_outer_spreads()`, `antithetic_monte_carlo_kernel` |
+| **Out-of-Core Storage & Dashboard** | Structured dtypes, `np.memmap`, hierarchical GZIP HDF5 (`/US_Equity`, `/EU_Equity`, `/FX`), `@njit(parallel=True)` rolling VaR & Kupiec POF backtester, 4-panel Matplotlib/Seaborn plots | [`storage_viz.py`](portfolio_engine/storage_viz.py): `TICK_STRUCTURED_DTYPE`, `write_ticks_to_memmap()`, `read_ticks_from_memmap()`, `persist_portfolio_to_hdf5()`, `parallel_rolling_var_kernel()`, `kupiec_pof_test_kernel()`, `plot_portfolio_risk_dashboard()` |
+| **PySpark ETL & Deep Volatility** | Partitioned Parquet PySpark ETL, broadcast join, Window rolling beta, Catalyst physical plan inspection, `.whl` packaging, PyTorch BiLSTM vs. Keras 3 GRU models | [`distributed_vol.py`](portfolio_engine/distributed_vol.py), [`pyproject.toml`](pyproject.toml), [`setup.py`](setup.py): `run_pyspark_rolling_beta_pipeline()`, `DeepVolatilityForecaster`, `train_keras_volatility_forecaster()`, [`portfolio_engine-1.0.0-py3-none-any.whl`](dist/portfolio_engine-1.0.0-py3-none-any.whl) |
 
 ---
 
@@ -74,11 +39,11 @@ This project brings all five stages together into a single, self-contained, repr
 
 | Module | Summary of Output |
 | :--- | :--- |
-| **Unit I — OOP & Wrangling** | FIFO vs. LIFO tax-lot matching verified (`$2,000` vs. `$1,000` P&L); `3,024` multi-currency trades aligned and reshaped across `EUR`, `GBP`, `JPY`, `USD`. |
-| **Unit II — Stats & ML** | Fama-French OLS achieved `R² = 0.8851` (`DW = 1.972`); 5-fold `TimeSeriesSplit` ElasticNet achieved out-of-sample `R² = 0.8745` (`RMSE = 0.0041`). |
-| **Unit III — NumPy & Numba** | Zero-copy `as_strided` rolling windows & C/F covariance verified; `10,000` `@guvectorize` Monte Carlo paths yielded **95% VaR = 20.94%** and **CVaR = 26.45%**. |
-| **Unit IV — Storage & Viz** | Stored `3,024` ticks in `np.memmap` & GZIP HDF5; Kupiec 99% VaR test **ACCEPTED** (`2/504` breaches, `p = 0.1212`); 4-panel dashboard saved at 300 DPI. |
-| **Unit V — PySpark & Deep ML** | PySpark processed `3,024` partitioned rows with `rolling_beta` and packaged `28.1 KB` `.whl`; Keras 3 GRU (`RMSE = 0.0246`) outperformed PyTorch BiLSTM (`RMSE = 0.0273`). |
+| **Tax-Lot & Wrangling** | FIFO vs. LIFO tax-lot matching verified (`$2,000` vs. `$1,000` P&L); `3,024` multi-currency trades aligned and reshaped across `EUR`, `GBP`, `JPY`, `USD`. |
+| **Econometrics & ML** | Fama-French OLS achieved `R² = 0.8851` (`DW = 1.972`); 5-fold `TimeSeriesSplit` ElasticNet achieved out-of-sample `R² = 0.8745` (`RMSE = 0.0041`). |
+| **NumPy & Numba Kernels** | Zero-copy `as_strided` rolling windows & C/F covariance verified; `10,000` `@guvectorize` Monte Carlo paths yielded **95% VaR = 20.94%** and **CVaR = 26.45%**. |
+| **Storage & Backtesting** | Stored `3,024` ticks in `np.memmap` & GZIP HDF5; Kupiec 99% VaR test **ACCEPTED** (`2/504` breaches, `p = 0.1212`); 4-panel dashboard saved at 300 DPI. |
+| **PySpark & Deep Learning** | PySpark processed `3,024` partitioned rows with `rolling_beta` and packaged `.whl`; Keras 3 GRU (`RMSE = 0.0246`) outperformed PyTorch BiLSTM (`RMSE = 0.0273`). |
 | **Automated Tests** | **12 / 12 tests passed** (`pytest tests/test_pipeline.py -v`). |
 
 ---
@@ -89,17 +54,17 @@ This project brings all five stages together into a single, self-contained, repr
 Assignment-04-Portfolio-Attribution-VaR/
 ├── pyproject.toml                        # PEP 517 build metadata & dependencies
 ├── setup.py                              # Setuptools wheel build entrypoint
-├── requirements.txt                      # Pinned minimum dependency list
+├── requirements.txt                      # Project dependencies
 ├── README.md                             # Project documentation & usage guide
 ├── generate_synthetic_data.py            # Multi-currency trades, FX & Fama-French generator
-├── run_pipeline.py                       # Single-command master pipeline (Units I–V)
+├── run_pipeline.py                       # Single-command master pipeline
 ├── portfolio_engine/                     # Distributable Python package
 │   ├── __init__.py
-│   ├── unit1_oop_wrangling.py            # Unit I: TaxLot, ABCs, Factory, Exceptions, Pandas
-│   ├── unit2_stats_ml.py                 # Unit II: Patsy, statsmodels HAC/ARIMA/ARCH, Sklearn
-│   ├── unit3_vectorization.py            # Unit III: Strides, C/F Cov, ufuncs, Numba vectorize
-│   ├── unit4_storage_viz.py              # Unit IV: Memmap, HDF5, @njit(parallel=True), Seaborn
-│   └── unit5_spark_dl.py                 # Unit V: PySpark Window Beta/Catalyst, PyTorch & Keras
+│   ├── tax_lot_ledger.py                 # TaxLot, ABCs, Factory, Exceptions, Pandas ETL
+│   ├── factor_models.py                  # Patsy, statsmodels HAC/ARIMA/ARCH, Sklearn
+│   ├── risk_kernels.py                   # Strides, C/F Cov, ufuncs, Numba vectorize/guvectorize
+│   ├── storage_viz.py                    # Memmap, HDF5, @njit(parallel=True), Seaborn dashboard
+│   └── distributed_vol.py                # PySpark Window Beta/Catalyst, PyTorch & Keras
 ├── tests/
 │   └── test_pipeline.py                  # 12 automated unit & integration tests
 ├── dist/
@@ -109,7 +74,6 @@ Assignment-04-Portfolio-Attribution-VaR/
     ├── portfolio_store.h5                # Compressed hierarchical HDF5 store (Equity + FX)
     ├── ticks_stream.mmap                 # Binary structured-dtype memory-mapped file
     ├── trades.parquet                    # Base Parquet trade ledger
-    ├── trades_partitioned.parquet/       # Asset-class partitioned Parquet dataset
     ├── fx_rates.json                     # Asynchronous FX feed (JSON)
     ├── fx_rates.csv                      # Asynchronous FX feed (CSV)
     └── fama_french_factors.csv           # Daily Fama-French 5-factor & realized vol dataset
@@ -132,7 +96,7 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 2. Run the Full End-to-End Pipeline (Units I–V)
+### 2. Run the Full End-to-End Pipeline
 ```bash
 python run_pipeline.py
 ```
