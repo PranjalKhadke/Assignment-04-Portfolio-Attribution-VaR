@@ -21,6 +21,7 @@ TICK_STRUCTURED_DTYPE = np.dtype([
 
 
 def write_ticks_to_memmap(file_path, ticks_data):
+    """Flush structured tick records to a disk-backed np.memmap file."""
     path = Path(file_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     mmap_arr = np.memmap(path, dtype=TICK_STRUCTURED_DTYPE, mode="w+", shape=(len(ticks_data),))
@@ -95,6 +96,7 @@ def kupiec_pof_test_kernel(actual_returns, predicted_var, alpha=0.01):
 
 @njit(parallel=True, fastmath=True)
 def parallel_rolling_var_kernel(returns_series, window=21, z_score=2.3263):
+    """Compute rolling parametric VaR across sliding windows with prange."""
     n = len(returns_series)
     var_out = np.empty(n, dtype=np.float64)
 
@@ -129,6 +131,7 @@ def plot_portfolio_risk_dashboard(
     output_png_path,
     title="Multi-Currency Portfolio Attribution & VaR Dashboard",
 ):
+    """Render a 4-panel PNG showing P&L breaches, drawdowns, rolling vol, and factor betas."""
     sns.set_theme(style="whitegrid", palette="deep")
     fig, axes = plt.subplots(2, 2, figsize=(16, 10), dpi=300)
     fig.suptitle(title, fontsize=18, fontweight="bold", y=0.98)

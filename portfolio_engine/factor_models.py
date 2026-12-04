@@ -18,6 +18,7 @@ DEFAULT_FF_FORMULA = "excess_return ~ (mkt_rf + smb + hml + rmw + cma) * C(asset
 
 
 def build_fama_french_design_matrices(df, formula=DEFAULT_FF_FORMULA):
+    """Build Patsy response and design matrices with factor interactions and contrasts."""
     y, X = patsy.dmatrices(formula, data=df, return_type="dataframe")
     return np.asarray(y).ravel(), np.asarray(X), y.design_info, X.design_info
 
@@ -65,6 +66,7 @@ def fit_econometric_factor_model(df, formula=DEFAULT_FF_FORMULA, max_hac_lags=5)
 
 
 def fit_time_series_autoreg_arima(series, ar_lags=5, arima_order=(2, 0, 1), arch_lags=5):
+    """Fit AutoReg and ARIMA models and check ARIMA residuals for ARCH effects."""
     series_clean = series.dropna()
     ar_model = AutoReg(series_clean, lags=ar_lags).fit()
     arima_model = ARIMA(series_clean, order=arima_order).fit()
@@ -91,6 +93,7 @@ def fit_time_series_autoreg_arima(series, ar_lags=5, arima_order=(2, 0, 1), arch
 
 
 def create_leak_free_pipeline(numeric_features, categorical_features, model_type="elasticnet"):
+    """Wrap scaling, one-hot encoding, and regularized regression in a sklearn Pipeline."""
     preprocessor = ColumnTransformer(
         transformers=[
             ("num", StandardScaler(), numeric_features),

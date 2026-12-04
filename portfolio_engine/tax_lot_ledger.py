@@ -74,9 +74,11 @@ class RealizedGainLossRecord:
 
 
 class TaxLotAccountingStrategy(ABC):
+    """Strategy interface for closing open tax lots during a sell order."""
+
     @abstractmethod
     def match_lots(self, open_lots, sell_shares, sell_price, sell_time):
-        raise NotImplementedError
+        """Match open tax lots against a sell and return leftover lots plus closed records."""
 
 
 def _relief_in_order(ordered_lots, sell_shares, sell_price, sell_time):
@@ -149,6 +151,8 @@ class LIFOTaxLotStrategy(TaxLotAccountingStrategy):
 
 
 class TaxLotStrategyFactory:
+    """Create a FIFO or LIFO lot-matching strategy by name."""
+
     _STRATEGIES = {
         "FIFO": FIFOTaxLotStrategy,
         "LIFO": LIFOTaxLotStrategy,
@@ -256,6 +260,7 @@ class SafeFXFeedLoader:
 
 
 def align_fx_rates_asof(trades_df, fx_df):
+    """Backward-align trade timestamps to the latest available FX quote per currency."""
     t_sorted = trades_df.copy()
     f_sorted = fx_df.copy()
     # merge_asof requires matching datetime dtypes and ascending timestamp order
@@ -276,6 +281,7 @@ def align_fx_rates_asof(trades_df, fx_df):
 
 
 def compute_multicurrency_pnl_pipeline(trades_df, fx_df, base_currency="USD"):
+    """Aggregate USD-converted trade volume, cost basis, and realized P&L by daily cohort."""
     return (
         trades_df
         .pipe(align_fx_rates_asof, fx_df=fx_df)
@@ -312,6 +318,7 @@ def compute_multicurrency_pnl_pipeline(trades_df, fx_df, base_currency="USD"):
 
 
 def reshape_currency_pnl_matrix(pnl_summary):
+    """Pivot MultiIndex realized P&L into a date-by-currency table."""
     return (
         pnl_summary
         .groupby(level=["trade_date", "currency"])["net_base_realized_pnl"]

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import json
 import os
 import shutil
 import sys
@@ -115,6 +116,7 @@ def main():
         ff_df, "excess_return", ["mkt_rf", "smb", "hml", "rmw", "cma"], ["asset_class"], n_splits=5
     )
     print(f"TimeSeriesSplit OOS R2={eval_res['overall_r2']:.4f}, RMSE={eval_res['overall_rmse']:.6f}")
+    (artifacts_dir / "ols_summary.txt").write_text(ols_diag["summary"] + "\n", encoding="utf-8")
 
     print("\n[3/5] Vectorized NumPy Kernels & Antithetic Monte Carlo")
     layout_bench = benchmark_c_vs_fortran_layout(n_days=10000, n_assets=200, iterations=15)
@@ -197,6 +199,7 @@ def main():
     )
     print(f"PySpark processed {spark_res['row_count']:,} partitioned rows.")
     print(spark_res["sample_dataframe"][["ticker", "trade_date", "asset_return", "rolling_volatility", "rolling_beta"]].head(3))
+    (artifacts_dir / "catalyst_plan.txt").write_text(spark_res["catalyst_plan"], encoding="utf-8")
 
     X_features = ff_df[["mkt_rf", "smb", "hml", "rmw", "cma"]].values
     y_target_vol = ff_df["realized_vol"].values
@@ -210,6 +213,24 @@ def main():
         whl_path = wheel_files[0]
         shutil.copy2(whl_path, artifacts_dir / whl_path.name)
         print(f"Wheel artifact synced: {whl_path.name} ({whl_path.stat().st_size / 1024:.1f} KB)")
+
+    summary_payload = {
+        "n_trades": len(trades_df),
+        "n_fx_quotes": len(fx_df),
+        "fifo_pnl_150_aapl": round(float(fifo_pnl), 2),
+        "lifo_pnl_150_aapl": round(float(lifo_pnl), 2),
+        "ols_hac_r2": round(ols_diag["rsquared"], 4),
+        "durbin_watson": round(ols_diag["durbin_watson"], 3),
+        "sklearn_oos_r2": round(eval_res["overall_r2"], 4),
+        "mc_var_95_pct": round(mc_res["var_relative"] * 100.0, 2),
+        "mc_cvar_95_pct": round(mc_res["cvar_relative"] * 100.0, 2),
+        "kupiec_99_var_violations": int(n_exc),
+        "kupiec_p_value": round(float(p_val), 4),
+        "pyspark_rows": int(spark_res["row_count"]),
+        "pytorch_bilstm_rmse": round(pt_res["val_rmse"], 6),
+        "keras_gru_rmse": round(kr_res["val_rmse"], 6),
+    }
+    (artifacts_dir / "summary.json").write_text(json.dumps(summary_payload, indent=2) + "\n", encoding="utf-8")
 
     print(f"\nPipeline finished in {time.perf_counter() - t_start:.2f}s.")
 

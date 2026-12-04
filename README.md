@@ -46,6 +46,20 @@ Global investment portfolios hold assets across multiple countries and currencie
 | **PySpark & Deep Learning** | PySpark processed `3,024` partitioned rows with `rolling_beta` and packaged `.whl`; Keras 3 GRU (`RMSE = 0.0246`) outperformed PyTorch BiLSTM (`RMSE = 0.0273`). |
 | **Automated Tests** | **12 / 12 tests passed** (`pytest tests/test_pipeline.py -v`). |
 
+### Kernel Benchmark (`artifacts/benchmark.txt`)
+
+```text
+EWMA Decay Weights (N=200,000, numerical equivalence verified)
+  Pure Python      : 0.00742s (1.00x)
+  NumPy            : 0.00181s (4.10x)
+  Numba @vectorize : 0.00065s (11.41x)
+
+Rolling 99% VaR (N=20,000, window=21, numerical equivalence verified)
+  Pure Python         : 0.03714s (1.00x)
+  NumPy Strided View  : 0.00155s (23.94x)
+  Numba @njit(par)    : 0.00024s (152.14x)
+```
+
 ---
 
 ## Repository Structure
@@ -57,6 +71,7 @@ Assignment-04-Portfolio-Attribution-VaR/
 ├── requirements.txt                      # Project dependencies
 ├── README.md                             # Project documentation & usage guide
 ├── generate_synthetic_data.py            # Multi-currency trades, FX & Fama-French generator
+├── benchmark.py                          # Pure Python vs NumPy vs Numba timing suite
 ├── run_pipeline.py                       # Single-command master pipeline
 ├── portfolio_engine/                     # Distributable Python package
 │   ├── __init__.py
@@ -73,6 +88,10 @@ Assignment-04-Portfolio-Attribution-VaR/
     ├── portfolio_risk_dashboard.png      # 300-DPI 4-panel risk & attribution dashboard
     ├── portfolio_store.h5                # Compressed hierarchical HDF5 store (Equity + FX)
     ├── ticks_stream.mmap                 # Binary structured-dtype memory-mapped file
+    ├── benchmark.txt                     # Pure Python vs NumPy vs Numba speedups
+    ├── catalyst_plan.txt                 # Full Spark Catalyst logical & physical plan
+    ├── ols_summary.txt                   # statsmodels HAC OLS regression summary
+    ├── summary.json                      # Run metrics snapshot
     ├── trades.parquet                    # Base Parquet trade ledger
     ├── fx_rates.json                     # Asynchronous FX feed (JSON)
     ├── fx_rates.csv                      # Asynchronous FX feed (CSV)
@@ -96,9 +115,10 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 2. Run the Full End-to-End Pipeline
+### 2. Run the Pipeline and Kernel Benchmarks
 ```bash
 python run_pipeline.py
+python benchmark.py
 ```
 
 ### 3. Run the Automated Test Suite

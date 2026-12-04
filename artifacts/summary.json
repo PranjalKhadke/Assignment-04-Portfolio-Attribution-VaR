@@ -1,0 +1,16 @@
+{
+  "n_trades": 3024,
+  "n_fx_quotes": 2016,
+  "fifo_pnl_150_aapl": 2000.0,
+  "lifo_pnl_150_aapl": 1000.0,
+  "ols_hac_r2": 0.8851,
+  "durbin_watson": 1.972,
+  "sklearn_oos_r2": 0.8745,
+  "mc_var_95_pct": 20.94,
+  "mc_cvar_95_pct": 26.45,
+  "kupiec_99_var_violations": 2,
+  "kupiec_p_value": 0.1212,
+  "pyspark_rows": 3024,
+  "pytorch_bilstm_rmse": 0.027344,
+  "keras_gru_rmse": 0.02457
+}

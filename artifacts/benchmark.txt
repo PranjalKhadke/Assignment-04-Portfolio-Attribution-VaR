@@ -1,0 +1,11 @@
+Benchmark Results: Pure Python vs NumPy vs Numba
+
+EWMA Decay Weights (N=200,000, numerical equivalence verified)
+  Pure Python      : 0.00742s (1.00x)
+  NumPy            : 0.00181s (4.10x)
+  Numba @vectorize : 0.00065s (11.41x)
+
+Rolling 99% VaR (N=20,000, window=21, numerical equivalence verified)
+  Pure Python         : 0.03714s (1.00x)
+  NumPy Strided View  : 0.00155s (23.94x)
+  Numba @njit(par)    : 0.00024s (152.14x)

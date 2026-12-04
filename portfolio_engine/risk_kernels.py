@@ -56,6 +56,7 @@ def benchmark_c_vs_fortran_layout(n_days=10000, n_assets=500, iterations=20):
 
 
 def compute_cov_corr_c_vs_fortran(n_days=5000, n_assets=120):
+    """Measure covariance and correlation timings across C-order and Fortran-order arrays."""
     rng = np.random.default_rng(42)
     returns_c = np.ascontiguousarray(rng.normal(0.0, 0.015, size=(n_days, n_assets)))
     returns_f = np.asfortranarray(returns_c)
@@ -85,6 +86,7 @@ def compute_cov_corr_c_vs_fortran(n_days=5000, n_assets=120):
 
 
 def compute_strided_rolling_volatility(returns_1d, window=21):
+    """Compute rolling annualized volatility over a zero-copy strided window view."""
     arr = np.ascontiguousarray(returns_1d, dtype=np.float64)
     n = arr.shape[0]
     if n < window:
@@ -109,11 +111,13 @@ def compute_strided_rolling_volatility(returns_1d, window=21):
 
 @vectorize([float64(float64, float64)], nopython=True, target="parallel")
 def ewma_decay_weight_ufunc(lag, half_life):
+    """Compute RiskMetrics exponential decay weights in parallel."""
     lam = np.exp(-np.log(2.0) / half_life)
     return (1.0 - lam) * (lam ** lag)
 
 
 def compute_drawdown_ufunc_pipeline(cumulative_returns, regime_break_indices):
+    """Track High-Water Marks and segment-level drawdowns using accumulate and reduceat."""
     hwm = np.maximum.accumulate(cumulative_returns)
     drawdown = (cumulative_returns - hwm) / np.maximum(hwm, 1e-8)
 
@@ -169,6 +173,7 @@ def run_parallel_monte_carlo_var(
     sigma=0.18,
     alpha=0.05,
 ):
+    """Drive the antithetic Monte Carlo kernel and return 95% VaR and CVaR."""
     half_sims = n_simulations // 2
     np.random.seed(42)
     shocks = np.random.randn(half_sims, horizon_days).astype(np.float64)

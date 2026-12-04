@@ -148,6 +148,7 @@ def train_deep_volatility_forecaster(
     lr=1e-3,
     train_split=0.8,
 ):
+    """Train the PyTorch BiLSTM forecaster on causal factor sequences."""
     torch.manual_seed(42)
     np.random.seed(42)
 
@@ -222,6 +223,7 @@ def train_keras_volatility_forecaster(
     lr=1e-3,
     train_split=0.8,
 ):
+    """Train a Keras 3 GRU forecaster on the PyTorch backend for comparison."""
     os.environ.setdefault("KERAS_BACKEND", "torch")
     import keras
 
